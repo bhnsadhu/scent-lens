@@ -3,52 +3,280 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>ScentLens: live demo paused</title>
-<meta name="description" content="The ScentLens live demo is paused until its free hosting credit resets. Watch how it works.">
+<meta name="description" content="ScentLens names a fragrance from one photo of its bottle. The live demo is paused until its free hosting credit resets. Watch how it works.">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#f8f9fa; --fg:#171b1f; --fg-2:#4a5058; --line:#d9dce0; --card:#ffffff; --accent:#171b1f; --accent-fg:#f8f9fa; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#111418; --fg:#f2f4f5; --fg-2:#aab0b7; --line:#2a2f35; --card:#171b1f; --accent:#f2f4f5; --accent-fg:#111418; }
+  :root {
+    --ink:#0b0b10; --ink-2:#454859; --ink-3:#606475; --line:#e7e5ef; --card:#ffffff;
+    --pink:#ee4985; --violet:#7966f8; --amber:#f5a524;
+    --grad:linear-gradient(90deg, var(--pink), var(--violet));
+    --lift:0 24px 50px -20px rgba(20,16,60,.35);
+    --lift-sm:0 12px 32px -14px rgba(20,16,60,.3);
+    --display:"Onest", "Inter", system-ui, sans-serif;
+    --mono:"IBM Plex Mono", ui-monospace, monospace;
   }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width:760px; margin:0 auto; padding:56px 24px 72px; }
-  .brand { display:flex; align-items:center; gap:12px; font-size:22px; font-weight:600; }
-  .brand img { width:32px; height:32px; }
-  .status { display:inline-block; margin:32px 0 12px; padding:4px 12px; border:1px solid var(--line); border-radius:999px; font-size:14px; color:var(--fg-2); }
-  h1 { margin:0 0 12px; font-size:clamp(30px,5vw,44px); line-height:1.15; font-weight:600; text-wrap:balance; }
-  p { margin:0 0 16px; color:var(--fg-2); max-width:60ch; }
-  h2 { margin:48px 0 12px; font-size:22px; font-weight:600; }
-  figure { margin:0; }
-  figure img { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:12px; background:var(--card); }
-  figcaption { margin-top:12px; font-size:15px; color:var(--fg-2); }
-  .links { display:flex; flex-wrap:wrap; gap:12px; margin-top:24px; }
-  .links a { padding:10px 18px; border-radius:10px; border:1px solid var(--line); color:var(--fg); text-decoration:none; font-weight:500; }
-  .links a.primary { background:var(--accent); color:var(--accent-fg); border-color:var(--accent); }
-  .links a:hover { opacity:.85; }
-  .links a:active { opacity:.7; }
-  a:focus-visible { outline:2px solid var(--fg); outline-offset:2px; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    margin:0; color:var(--ink); background:#fff;
+    font:16px/1.6 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* The soft wash behind the hero: lavender from the left, peach and blush from the right. */
+  .wash {
+    background:
+      radial-gradient(60% 70% at 0% 30%, #ece9ff 0%, transparent 70%),
+      radial-gradient(50% 60% at 100% 10%, #ffe6ef 0%, transparent 70%),
+      radial-gradient(55% 60% at 85% 95%, #fff0e3 0%, transparent 70%),
+      #faf9ff;
+    padding-top:16px;
+  }
+  a { color:inherit; }
+  a:focus-visible, button:focus-visible { outline:2px solid var(--violet); outline-offset:3px; }
+  .wrap { max-width:1160px; margin:0 auto; padding:0 24px; }
+
+  /* Floating pill nav */
+  .nav {
+    position:sticky; top:16px; z-index:10;
+    display:flex; align-items:center; gap:28px;
+    margin:0 auto; max-width:1160px; padding:12px 12px 12px 28px;
+    background:rgba(255,255,255,.86); backdrop-filter:saturate(1.4) blur(14px); -webkit-backdrop-filter:saturate(1.4) blur(14px);
+    border-radius:999px; box-shadow:var(--lift-sm);
+  }
+  .brand { display:flex; align-items:center; gap:10px; font:700 21px/1 var(--display); letter-spacing:-.02em; text-decoration:none; }
+  .brand svg { width:30px; height:30px; }
+  .nav__links { display:flex; gap:28px; font-weight:500; }
+  .nav__links a { text-decoration:none; color:var(--ink); }
+  .nav__links a:hover { color:var(--violet); }
+  .nav .btn { margin-left:auto; }
+
+  .btn {
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:13px 22px; border-radius:999px; border:0;
+    background:var(--ink); color:#fff; text-decoration:none; white-space:nowrap;
+    font:600 16px/1 "Inter", sans-serif; letter-spacing:-.02em;
+    transition:transform .15s ease, background-color .15s ease;
+  }
+  .btn:hover { background:#24242e; }
+  .btn:active { transform:scale(.97); }
+  .btn--light { background:#fff; color:var(--ink); }
+  .btn--light:hover { background:#f1eefe; }
+
+  /* Hero */
+  .hero { display:grid; grid-template-columns:1.02fr 1fr; gap:56px; align-items:center; padding:72px 0 96px; }
+  .proof { display:flex; align-items:center; gap:12px; color:var(--ink-2); font-size:15px; }
+  .proof__stack { display:flex; }
+  .proof__stack i { width:28px; height:28px; border-radius:50%; border:2px solid #fff; margin-left:-8px; display:block; }
+  .proof__stack i:first-child { margin-left:0; background:linear-gradient(135deg,#f6c56f,#d9822b); }
+  .proof__stack i:nth-child(2) { background:linear-gradient(135deg,#ffb3cf,#ee4985); }
+  .proof__stack i:nth-child(3) { background:linear-gradient(135deg,#c3b8ff,#7966f8); }
+  .proof__stack i:nth-child(4) { background:linear-gradient(135deg,#9fe3d0,#2f9e83); }
+  h1 {
+    margin:20px 0 20px; font:700 clamp(42px,6.2vw,66px)/1.02 var(--display); letter-spacing:-.03em; text-wrap:balance;
+  }
+  .grad { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lede { margin:0 0 32px; max-width:30em; font-size:20px; line-height:1.5; letter-spacing:-.01em; color:var(--ink-2); }
+
+  /* Status bar, shaped like a sign-up field with its button */
+  .status {
+    display:flex; align-items:center; gap:16px; max-width:520px;
+    padding:8px 8px 8px 22px; background:#fff; border-radius:999px;
+    box-shadow:0 0 0 1px var(--line), var(--lift-sm);
+  }
+  .status__text { flex:1; min-width:0; line-height:1.3; }
+  .status__text strong { display:flex; align-items:center; gap:8px; font-weight:600; }
+  .status__text strong::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--amber); box-shadow:0 0 0 4px #fdf0d6; }
+  .status__text span { color:var(--ink-3); font-size:14px; }
+  .note { margin:18px 0 0; font-size:15px; color:var(--ink-3); max-width:34em; }
+
+  /* Product shot with floating result cards */
+  .stage { position:relative; padding:28px 32px 28px 40px; }
+  .device {
+    margin:0; padding:10px; border-radius:30px; background:var(--ink);
+    box-shadow:0 40px 80px -30px rgba(20,16,60,.55);
+    transform:rotate(1.2deg);
+  }
+  .device img { display:block; width:100%; height:auto; border-radius:21px; background:#f0f1f3; }
+  .float {
+    position:absolute; display:flex; align-items:center; gap:12px;
+    padding:12px 16px 12px 12px; background:#fff; border-radius:16px; box-shadow:var(--lift);
+    font-size:14px; line-height:1.3; max-width:250px;
+  }
+  .float b { display:block; font-weight:600; letter-spacing:-.01em; }
+  .float small { color:var(--ink-3); font-size:12.5px; }
+  .float__swatch { flex:none; width:44px; height:44px; border-radius:12px; display:grid; place-items:center; }
+  .float--match { top:0; left:-8px; }
+  .float--match .float__swatch { background:linear-gradient(135deg,#ffd9a8,#f2a65a); }
+  .float--unsure { bottom:88px; right:0; }
+  .float--unsure .float__swatch { background:#f1eefe; color:var(--violet); font:700 22px/1 var(--display); }
+  .chip {
+    display:inline-block; margin-bottom:4px; padding:3px 9px; border-radius:999px;
+    font:500 10.5px/1.4 var(--mono); letter-spacing:.08em; text-transform:uppercase;
+    background:var(--ink); color:#fff;
+  }
+  .chip--line { background:#fff; color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
+  .caption { margin-top:28px; text-align:center; }
+  .caption b { display:block; font:700 18px/1.3 var(--display); letter-spacing:-.01em; }
+  .caption span { font-size:14px; color:var(--ink-3); }
+
+  /* How it works */
+  section { padding:104px 0 24px; }
+  h2 { margin:0 auto 14px; max-width:18em; text-align:center; font:700 clamp(32px,4.4vw,48px)/1.08 var(--display); letter-spacing:-.03em; text-wrap:balance; }
+  .sub { margin:0 auto 56px; max-width:34em; text-align:center; font-size:18px; color:var(--ink-2); }
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .step { padding:28px; border-radius:24px; min-height:250px; display:flex; flex-direction:column; }
+  .step:nth-child(1) { background:#f1eefe; }
+  .step:nth-child(2) { background:#ffeaf2; }
+  .step:nth-child(3) { background:#fff2e4; }
+  .step .chip { align-self:flex-start; background:#fff; color:var(--ink); }
+  .step h3 { margin:auto 0 8px; padding-top:40px; font:700 24px/1.15 var(--display); letter-spacing:-.02em; }
+  .step p { margin:0; color:var(--ink-2); }
+
+  /* Accord band */
+  .band {
+    margin:96px 0 0; padding:56px; border-radius:32px; color:#fff;
+    background:
+      radial-gradient(60% 90% at 100% 0%, rgba(214,52,118,.5) 0%, transparent 70%),
+      linear-gradient(120deg, #3f2bc4, #5e3fdc 55%, #8236c4);
+    display:flex; align-items:center; justify-content:space-between; gap:32px; flex-wrap:wrap;
+  }
+  .band .chip { background:rgba(0,0,0,.28); color:#fff; }
+  .band h2 { margin:12px 0 10px; text-align:left; max-width:none; color:#fff; }
+  .band p { margin:0; max-width:36em; color:rgba(255,255,255,.92); }
+
+  footer { padding:48px 0 56px; display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; color:var(--ink-3); font-size:14px; }
+  footer a { color:var(--ink); text-decoration:none; font-weight:500; }
+  footer a:hover { color:var(--violet); }
+
+  @media (max-width: 920px) {
+    .hero { grid-template-columns:1fr; gap:40px; padding:48px 0 72px; }
+    .stage { max-width:560px; margin:0 auto; width:100%; }
+    .steps { grid-template-columns:1fr; }
+    .step { min-height:0; }
+    .band { padding:36px 28px; }
+  }
+  @media (max-width: 600px) {
+    .nav { padding-left:20px; gap:16px; }
+    .nav__links { display:none; }
+    .nav .btn { padding:11px 16px; font-size:15px; }
+    .status { flex-direction:column; align-items:stretch; border-radius:24px; padding:16px; }
+    .stage { padding:20px 4px 36px; }
+    .float { padding:8px 12px 8px 8px; max-width:200px; font-size:13px; }
+    .float small { display:none; }
+    .float__swatch { width:34px; height:34px; border-radius:9px; }
+    .float--match { left:-4px; top:-6px; }
+    .float--unsure { right:-4px; bottom:84px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rise { animation:rise .7s cubic-bezier(.2,.7,.2,1) both; }
+    .rise:nth-child(2) { animation-delay:.06s; } .rise:nth-child(3) { animation-delay:.12s; }
+    .rise:nth-child(4) { animation-delay:.18s; } .rise:nth-child(5) { animation-delay:.24s; }
+    .float--match { animation:bob 6s ease-in-out infinite; }
+    .float--unsure { animation:bob 6s ease-in-out -3s infinite; }
+    @keyframes rise { from { opacity:0; transform:translateY(14px); } }
+    @keyframes bob { 50% { transform:translateY(-6px); } }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
 </style>
 </head>
 <body>
-<main>
-  <div class="brand"><img src="mark.svg" alt="" width="32" height="32"> ScentLens</div>
-  <span class="status">Live demo paused</span>
-  <h1>The live demo is paused until its free hosting credit resets.</h1>
-  <p>ScentLens names a fragrance from one photo of its bottle. It runs on a free hosting tier, and this month's free compute credit is used up. The demo comes back when the credit resets.</p>
+<div class="wash">
+  <div class="wrap">
+    <nav class="nav" aria-label="Main">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M3 9.5V5a2 2 0 0 1 2-2h4.5M22.5 3H27a2 2 0 0 1 2 2v4.5M29 22.5V27a2 2 0 0 1-2 2h-4.5M9.5 29H5a2 2 0 0 1-2-2v-4.5" fill="none" stroke="#0b0b10" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M13 7.5h6v3.2h-6zM14.4 10.7h3.2v2.1h-3.2z" fill="#0b0b10"/>
+          <path fill="#0b0b10" fill-rule="evenodd" d="M12.5 12.8h7a2.6 2.6 0 0 1 2.6 2.6v7.5a2.6 2.6 0 0 1-2.6 2.6h-7a2.6 2.6 0 0 1-2.6-2.6v-7.5a2.6 2.6 0 0 1 2.6-2.6zM12.6 17.3v3.6h6.8v-3.6z"/>
+        </svg>
+        ScentLens
+      </a>
+      <div class="nav__links">
+        <a href="#how">How it works</a>
+        <a href="https://accord.bhanusadhu.com">Accord</a>
+      </div>
+      <a class="btn" href="https://github.com/bhnsadhu/scent-lens#readme">Read how it was built</a>
+    </nav>
 
-  <h2>See how it works</h2>
-  <figure>
-    <img src="demo.gif" width="960" alt="Demo: a sample photo of a bottle on a desk is identified as Viktor &amp; Rolf Spicebomb Extrême with a calibrated confidence of 0.83 and the bottle boxed; a second photo, of a bottle that is not in the catalog, gets &quot;Not sure&quot; with the reason that the label text does not match the closest fragrance" loading="lazy">
-    <figcaption>A recorded run of the real demo. The first bottle is identified with a confidence score. The second is not in the catalog, so it gets "Not sure" and the reason.</figcaption>
-  </figure>
+    <main class="hero">
+      <div>
+        <div class="proof rise">
+          <span class="proof__stack" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          24,642 fragrances in the catalog
+        </div>
+        <h1 class="rise">Snap the bottle. Know the <span class="grad">fragrance.</span></h1>
+        <p class="lede rise">ScentLens names a fragrance from one photo of its bottle. When the evidence is weak, it says &ldquo;Not sure&rdquo; instead of guessing.</p>
+        <div class="status rise" role="status">
+          <div class="status__text">
+            <strong>Live demo paused</strong>
+            <span>This month's free hosting credit is used up. It comes back when the credit resets.</span>
+          </div>
+          <a class="btn" href="#demo">Watch the demo</a>
+        </div>
+        <p class="note rise">Accord's bottle scanner uses ScentLens, so scanning there may fail until it is back. Searching and everything else in Accord works.</p>
+      </div>
 
-  <div class="links">
-    <a class="primary" href="https://github.com/bhnsadhu/scent-lens#readme">Read how it was built</a>
-    <a href="https://accord.bhanusadhu.com">Accord, the app that uses it</a>
+      <div class="stage" id="demo">
+        <figure class="device">
+          <img src="demo.gif" width="760" height="701" alt="Demo: a sample photo of a bottle on a desk is identified as Viktor &amp; Rolf Spicebomb Extrême with a calibrated confidence of 0.83 and the bottle boxed; a second photo, of a bottle that is not in the catalog, gets &quot;Not sure&quot; with the reason that the label text does not match the closest fragrance">
+        </figure>
+        <div class="float float--match" aria-hidden="true">
+          <span class="float__swatch">
+            <svg width="18" height="24" viewBox="0 0 18 24"><rect x="5" y="0" width="8" height="5" rx="1" fill="#3a2a1c"/><rect x="0" y="6" width="18" height="18" rx="4" fill="#3a2a1c"/><rect x="3" y="13" width="12" height="5" rx="1" fill="#f2a65a"/></svg>
+          </span>
+          <span><span class="chip">Match · 0.83</span><b>Spicebomb Extrême</b><small>Viktor &amp; Rolf</small></span>
+        </div>
+        <div class="float float--unsure" aria-hidden="true">
+          <span class="float__swatch">?</span>
+          <span><span class="chip chip--line">Not sure</span><b>Label doesn't match</b><small>Shows the closest matches, not a claim</small></span>
+        </div>
+        <div class="caption"><b>Recorded demo</b><span>A real run, from before the pause</span></div>
+      </div>
+    </main>
   </div>
-  <p style="margin-top:24px">Accord's bottle scanner uses ScentLens, so scanning there may fail until it is back. Searching and everything else in Accord works.</p>
-</main>
+</div>
+
+<div class="wrap">
+  <section id="how" aria-labelledby="how-title">
+    <h2 id="how-title">One photo in. <span class="grad">An honest answer</span> out.</h2>
+    <p class="sub">Bottles in one line often share a shape, and a phone photo looks nothing like a catalog shot. ScentLens checks both the look and the label before it commits.</p>
+    <div class="steps">
+      <article class="step">
+        <span class="chip">01 · Find</span>
+        <h3>Spots the bottle</h3>
+        <p>It crops to the bottle first, so the desk, your hand and the other bottles count for less.</p>
+      </article>
+      <article class="step">
+        <span class="chip">02 · Compare</span>
+        <h3>Reads the look and the label</h3>
+        <p>A fine-tuned image model searches 24,642 fragrances, and the words on the label add evidence.</p>
+      </article>
+      <article class="step">
+        <span class="chip">03 · Decide</span>
+        <h3>Answers, or says Not sure</h3>
+        <p>Confidence is calibrated on real photos. A weak match comes back as suggestions, clearly marked.</p>
+      </article>
+    </div>
+  </section>
+
+  <div class="band">
+    <div>
+      <span class="chip">Powers</span>
+      <h2>The bottle scanner in Accord</h2>
+      <p>Accord is the fragrance app that uses ScentLens. Point it at a bottle and it looks the fragrance up for you.</p>
+    </div>
+    <a class="btn btn--light" href="https://accord.bhanusadhu.com">Open Accord</a>
+  </div>
+
+  <footer>
+    <span>ScentLens</span>
+    <a href="https://github.com/bhnsadhu/scent-lens">Repository on GitHub</a>
+  </footer>
+</div>
 </body>
 </html>

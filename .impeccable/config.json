@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "deploy/domain/index.html"
+        ],
+        "createdAt": "2026-12-09T07:45:39.684Z",
+        "reason": "User asked to restyle like beacons.ai, whose hero uses a pink-to-violet gradient word; one accent word per heading, intentional"
+      }
+    ]
+  }
+}
