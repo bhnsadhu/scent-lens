@@ -2,11 +2,11 @@
 
 **Identify a fragrance from its bottle photo, or return unconfirmed candidates when the evidence is weak.**
 
-**[Try it → scentlens.bhanusadhu.com](https://scentlens.bhanusadhu.com)** · Recorded demo available; live scanning is paused because the free hosting allowance is exhausted.
+**[Try it → scentlens.bhanusadhu.com](https://scentlens.bhanusadhu.com)** · Live on a free CPU host; the first scan after an idle period takes about 20 seconds while the models load.
 
 ![Recorded ScentLens demo: a Spicebomb bottle is identified, then a bottle outside the catalog receives a Not sure result.](docs/demo.gif)
 
-The recognition code and latest runtime are deployed. Modal still reports the workspace disabled, so the recording is not a promise that uploads currently work. [Current status](docs/progress.md).
+If the free allowance runs out again, the domain switches back to a status page with this recording. [Current status](docs/progress.md).
 
 ## The problem
 
@@ -110,7 +110,7 @@ The demo's **28.6% coverage** on the previously seen test pool matters as much a
 
 **70 unit tests pass**, with **2 torch-marked tests deselected** in the lightweight run; lint also passes.
 Tests cover normalization, bottle-group splits, test locking, calibration logic, OCR matching, abstention and the runtime's concurrency, expiry, failure recovery and cache isolation.
-The latest runtime passed CI and deployment, but hosted inference remains blocked by the disabled workspace. [Verification details](docs/progress.md).
+The latest runtime passed CI and deployment, and a hosted scan on December 15, 2026 returned a result in 22.6 seconds from a cold start (3.2 seconds of recognition). [Verification details](docs/progress.md).
 
 No production-user recognition rate, cloud availability target or measured savings from the new lifecycle settings is established.
 No held-out accuracy evaluation was rerun for the runtime changes.
@@ -158,7 +158,7 @@ SCENTLENS_READER=rapidocr python app/app.py
 
 A fresh clone can run the lightweight tests, but it does not contain trained weights, catalog files or private photos. The [research plan](docs/PLAN.md), [decisions](docs/decisions.md) and [export script](scripts/export_model.py) describe the required artifacts. The [bundle builder](scripts/build_space.py) defines the cross-platform serving dependencies without the macOS-only OCR package.
 
-`SCENTLENS_EXPORT`, `SCENTLENS_SAMPLES` and `SCENTLENS_READER` select local assets and the reader. Qualifying pushes to `main` run the [Modal deployment workflow](.github/workflows/deploy.yml); deployment success cannot reactivate a disabled hosting workspace.
+`SCENTLENS_EXPORT`, `SCENTLENS_SAMPLES` and `SCENTLENS_READER` select local assets and the reader. Qualifying pushes to `main` run the [Modal deployment workflow](.github/workflows/deploy.yml); deployment success cannot reactivate a disabled hosting workspace. [deploy/domain](deploy/domain/README.md) explains how to pause and resume the public domain.
 
 ## Project structure
 

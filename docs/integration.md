@@ -22,7 +22,7 @@ The export folder is written by `scripts/export_model.py`.
 
 ## 2. Over HTTP, through the hosted demo
 
-Hosting status on November 14, 2026: Modal reports that the workspace is disabled after its free allowance was exhausted. The public domain serves a status page with a recorded demo. The API below is unavailable until hosting resumes.
+Hosting status on December 15, 2026: Modal is serving again and a hosted `/identify` call succeeded. The public domain proxies the demo. If the free allowance runs out, the domain shows a status page and this API is unavailable until hosting resumes.
 
 When running, the demo at https://bhnsadhu--scent-lens-web.us-east.modal.run serves the same function as the API endpoint `identify`. From Python:
 
@@ -42,7 +42,7 @@ const client = await Client.connect("https://bhnsadhu--scent-lens-web.us-east.mo
 const { data } = await client.predict("/identify", { image: handle_file(blob) });
 ```
 
-The demo is configured for Modal's free allowance with at most one container and a 30-second idle window. The recognizer loads only when a photo is submitted, so opening the interface does not initialize its models. The first scan after shutdown still includes model startup time. The earlier deployment measured about 6 s per warm scan on 4 CPU cores; the new lifecycle settings have not yet been measured on the disabled host.
+The demo is configured for Modal's free allowance with at most one container and a 30-second idle window. The recognizer loads only when a photo is submitted, so opening the interface does not initialize its models. The first scan after shutdown still includes model startup time. The earlier deployment measured about 6 s per warm scan on 4 CPU cores. With the new lifecycle settings, one cold scan on December 15, 2026 took 22.6 s end to end, of which 3.2 s was recognition. Callers should allow a client timeout well above that: `gradio_client`'s default timed out on the first cold attempt.
 
 The UI and public API share a process-local runtime. Identical cleaned pixels reuse a recent result, with at most eight results eligible for reuse for ten minutes. The cache holds only image digests and result metadata, not photo pixels. Expired entries are removed on the next scan, and all entries disappear when the container shuts down. Concurrent requests share model initialization and serialize inference. Failures are not cached. Recognition, calibration and answer thresholds are unchanged.
 

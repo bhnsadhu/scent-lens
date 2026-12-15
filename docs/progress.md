@@ -2,6 +2,12 @@
 
 Read docs/PLAN.md and this file before doing anything at every resume.
 
+## December 15, 2026: live demo restored
+
+- Modal serves again: the endpoint root returns HTTP 200 and `modal app list` shows `scent-lens` deployed. No billing change was made.
+- One hosted `/identify` scan of phone photo `IMG_0125` (converted to JPEG, 1024 px) succeeded: 22.6 s end to end from a cold start, 3.2 s of recognition (crop 2.2, embed 0.5, read 0.4). It abstained with `low confidence` (0.44) and listed three Valentino Born In Roma products. An earlier attempt with `gradio_client`'s default timeout ended in `httpx.ReadTimeout` during the cold start; Modal logged no failure.
+- The custom domain now proxies the demo. Vercel serves a matching static file before it applies a rewrite, so the status page was renamed `paused.html` to stop it shadowing `/`; `vercel.paused.json` restores the paused state. `robots.txt` now also disallows query-string and `/gradio_api/` paths. Checked on the domain: the demo page, `/config`, `/gradio_api/info` and the new `robots.txt`.
+
 ## November 14, 2026: conserve the free hosting allowance
 
 - Modal's public endpoint returns HTTP 404 with `workspace ... is disabled`. The custom domain continues to serve the paused-demo page. No paid resource or billing change was introduced.
@@ -30,11 +36,11 @@ Read docs/PLAN.md and this file before doing anything at every resume.
 
 ## Current stop
 
-The recognition project is complete, but live hosting is paused by the free allowance. Runtime improvements can be validated locally. The separate private Accord scanner shares the same Modal workspace and is also subject to that allowance.
+The recognition project is complete and the live demo is served again on the free allowance. Runtime improvements can be validated locally. The separate private Accord scanner shares the same Modal workspace and is also subject to that allowance.
 
 ## Next action
 
-Verify a hosted identification request after Modal allows execution again, then restore the custom domain's live rewrite only after that request succeeds. The updated runtime is deployed. The deployment workflow runs on qualifying pushes to main, but cannot reactivate a disabled workspace. The model export and sample photos are not in git: after a new export or new samples, run `scripts/upload_demo_data.sh` to put them in the Modal Volume `scent-lens-data`. By hand: `.venv/bin/python scripts/build_space.py bhnsadhu && .venv/bin/python -m modal deploy deploy/modal_app.py`.
+None required. If Modal disables the workspace again, pause the domain as described in deploy/domain/README.md, and restore it only after a hosted scan succeeds. The updated runtime is deployed. The deployment workflow runs on qualifying pushes to main, but cannot reactivate a disabled workspace. The model export and sample photos are not in git: after a new export or new samples, run `scripts/upload_demo_data.sh` to put them in the Modal Volume `scent-lens-data`. By hand: `.venv/bin/python scripts/build_space.py bhnsadhu && .venv/bin/python -m modal deploy deploy/modal_app.py`.
 
 Tools: ~/.local/bin/uv, ~/.local/bin/gh and ~/.local/bin/modal (not on PATH). Run python as .venv/bin/python. Set PYTORCH_ENABLE_MPS_FALLBACK=1, NO_ALBUMENTATIONS_UPDATE=1, and HF_HUB_OFFLINE=1 (weights cached; without it the hub check can stall a run for minutes).
 
