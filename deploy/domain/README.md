@@ -4,20 +4,22 @@ A Vercel project with no build. The project `scentlens` is connected to this rep
 its Root Directory set to `deploy/domain`, so every push to `main` redeploys it; with the
 root left at `.`, a push would deploy the whole repository and the domain would 404.
 
-## Right now: a status page
+## Right now: the live demo
 
-The Modal demo (`deploy/modal_app.py`) is paused because the free Modal credit for the month
-is used up, so `index.html` explains that and shows the recorded demo (`demo.gif`) instead of
-the raw hosting error. `vercel.json` has no rewrite.
+`vercel.json` rewrites every path to the Modal demo (`deploy/modal_app.py`), so the address
+stays on the domain. Vercel serves a matching static file before it applies a rewrite, which
+is why `robots.txt` still comes from this folder and why the status page is not called
+`index.html` (it would shadow the demo at `/`).
 
-## Turning the live demo back on
+## Pausing the live demo
 
-When Modal is running again, serve it under this domain by restoring the rewrite:
+When the free Modal credit runs out, show the status page and the recorded demo
+(`demo.gif`) instead of the raw hosting error:
 
 ```sh
-cp vercel.live.json vercel.json
-git add vercel.json && git commit -m "deploy: serve the live demo again" && git push
+cp vercel.paused.json vercel.json
+git add vercel.json && git commit -m "deploy: pause the live demo" && git push
 ```
 
-`vercel.live.json` is the one rewrite that serves the Modal demo under scentlens.bhanusadhu.com,
-so the address stays on the domain. To pause again, put the empty `vercel.json` back.
+`vercel.paused.json` serves `paused.html` at `/`. To go live again, put the Modal rewrite back
+in `vercel.json` (see git history) once a hosted scan succeeds.

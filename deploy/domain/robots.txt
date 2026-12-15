@@ -17,4 +17,6 @@ User-agent: omgili
 Disallow: /
 
 User-agent: *
+Disallow: /*?
+Disallow: /gradio_api/
 Allow: /
