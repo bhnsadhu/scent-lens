@@ -2,6 +2,12 @@
 
 Read docs/PLAN.md and this file before doing anything at every resume.
 
+## January 1, 2027 · Recorded demo
+
+- The domain serves two recorded scans while the Modal workspace is disabled. The public page, scanner, GIF and social card describe ScentLens and link to its evaluation.
+- The local app identified Spicebomb Extrême with confidence 0.83 and declined the second sample because the label disagreed. All 72 tests passed locally, including the two model checks. The locked evaluation and model export are unchanged.
+- The static page passed playback and keyboard checks. The GitHub deployment job completed, but the inference endpoint still returned HTTP 404.
+
 ## December 15, 2026: live demo restored
 
 - Modal serves again: the endpoint root returns HTTP 200 and `modal app list` shows `scent-lens` deployed. No billing change was made.
@@ -31,16 +37,16 @@ Read docs/PLAN.md and this file before doing anything at every resume.
 - [x] Phase 7: confidence and abstention (logistic calibrator, threshold 0.641: answers 33 of 101 development photos, all correct, abstains on every absent bottle photo; results/calibrator.json)
 - [x] Phase 8: final evaluation, once (2026-10-29, results/test_results.md: final system 66.7 strict top 1, H2 H4 H5 H7 supported, H1 inconclusive, H3 not tested, H6 refuted at 83.0 selective accuracy)
 - [x] Version 2 after the test (results/v2_results.md: rotations, label reading, answer guard and clear label rule; web set of 42 openly licensed photos)
-- [x] Phase 9: demo, live on Modal's free tier (deploy/modal_app.py); recognizer API in docs/integration.md
+- [x] Phase 9: demo built for Modal's free tier (deploy/modal_app.py); recognizer API in docs/integration.md
 - [x] Phase 10: README, pushed 2026-10-29, CI green
 
-## Current stop
+## Current status
 
-The recognition project is complete and the live demo is served again on the free allowance. Runtime improvements can be validated locally. The separate private Accord scanner shares the same Modal workspace and is also subject to that allowance.
+The recognition study is complete. [The public page](https://scentlens.bhanusadhu.com/) plays the recorded demo. The [local scanner and API](integration.md) run with an existing model export.
 
 ## Next action
 
-None required. If Modal disables the workspace again, pause the domain as described in deploy/domain/README.md, and restore it only after a hosted scan succeeds. The updated runtime is deployed. The deployment workflow runs on qualifying pushes to main, but cannot reactivate a disabled workspace. The model export and sample photos are not in git: after a new export or new samples, run `scripts/upload_demo_data.sh` to put them in the Modal Volume `scent-lens-data`. By hand: `.venv/bin/python scripts/build_space.py bhnsadhu && .venv/bin/python -m modal deploy deploy/modal_app.py`.
+Leave the static page in place until a hosted scan succeeds. See [the deployment notes](../deploy/domain/README.md) for verification. The model export and original sample files stay out of git. If either changes, `scripts/upload_demo_data.sh` updates the Modal volume `scent-lens-data`.
 
 Tools: ~/.local/bin/uv, ~/.local/bin/gh and ~/.local/bin/modal (not on PATH). Run python as .venv/bin/python. Set PYTORCH_ENABLE_MPS_FALLBACK=1, NO_ALBUMENTATIONS_UPDATE=1, and HF_HUB_OFFLINE=1 (weights cached; without it the hub check can stall a run for minutes).
 

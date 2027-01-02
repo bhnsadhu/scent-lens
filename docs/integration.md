@@ -1,14 +1,16 @@
-# Using the ScentLens recognizer from another app
+# ScentLens recognition API
 
-The recognizer is one Python call. Another app can use it in two ways.
+Use the recognizer in a Python process or run the Gradio server locally. Both paths need the model export described in the [setup guide](../README.md#run-locally).
 
 ## 1. In Python
+
+Run from the project root with `PYTHONPATH=src` and the full dependencies installed.
 
 ```python
 from PIL import Image
 from scent_lens.recognize import Recognizer
 
-rec = Recognizer("artifacts/export")          # loads once, a few seconds
+rec = Recognizer("artifacts/export", reader="rapidocr")          # loads once, a few seconds
 result = rec(Image.open("bottle.jpg"))        # or a file path
 result.to_dict()
 ```
@@ -20,29 +22,31 @@ result.to_dict()
 
 The export folder is written by `scripts/export_model.py`.
 
-## 2. Over HTTP, through the hosted demo
+## 2. Over HTTP
 
-Hosting status on December 15, 2026: Modal is serving again and a hosted `/identify` call succeeded. The public domain proxies the demo. If the free allowance runs out, the domain shows a status page and this API is unavailable until hosting resumes.
+[The public site](https://scentlens.bhanusadhu.com/) plays a recording while live scans are paused. Run `python app/app.py` with the model export installed and use the address Gradio prints. These examples use its default local port and the endpoint `/identify`.
 
-When running, the demo at https://bhnsadhu--scent-lens-web.us-east.modal.run serves the same function as the API endpoint `identify`. From Python:
+The Python client takes a local image file.
 
 ```python
 from gradio_client import Client, handle_file
 
-client = Client("https://bhnsadhu--scent-lens-web.us-east.modal.run/")
+client = Client("http://127.0.0.1:7860/")
 result = client.predict(handle_file("bottle.jpg"), api_name="/identify")
 ```
 
-From JavaScript or TypeScript (for example a Next.js server route), use `@gradio/client`:
+From JavaScript or TypeScript, pass the image as a `Blob` using `@gradio/client`.
 
 ```ts
 import { Client, handle_file } from "@gradio/client";
 
-const client = await Client.connect("https://bhnsadhu--scent-lens-web.us-east.modal.run/");
+const client = await Client.connect("http://127.0.0.1:7860/");
 const { data } = await client.predict("/identify", { image: handle_file(blob) });
 ```
 
-The demo is configured for Modal's free allowance with at most one container and a 30-second idle window. The recognizer loads only when a photo is submitted, so opening the interface does not initialize its models. The first scan after shutdown still includes model startup time. The earlier deployment measured about 6 s per warm scan on 4 CPU cores. With the new lifecycle settings, one cold scan on December 15, 2026 took 22.6 s end to end, of which 3.2 s was recognition. Callers should allow a client timeout well above that: `gradio_client`'s default timed out on the first cold attempt.
+## Hosting and latency
+
+The optional hosted service runs on Modal's free allowance with at most one container and a 30-second idle window. The recognizer loads only when a photo is submitted, so opening the interface does not initialize its models. The first scan after shutdown still includes model startup time. The earlier deployment measured about 6 s per warm scan on 4 CPU cores. With the new lifecycle settings, one cold scan on December 15, 2026 took 22.6 s end to end, of which 3.2 s was recognition. Callers should allow a client timeout well above that: `gradio_client`'s default timed out on the first cold attempt.
 
 The UI and public API share a process-local runtime. Identical cleaned pixels reuse a recent result, with at most eight results eligible for reuse for ten minutes. The cache holds only image digests and result metadata, not photo pixels. Expired entries are removed on the next scan, and all entries disappear when the container shuts down. Concurrent requests share model initialization and serialize inference. Failures are not cached. Recognition, calibration and answer thresholds are unchanged.
 
