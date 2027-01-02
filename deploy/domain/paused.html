@@ -4,8 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>ScentLens: live demo paused</title>
+<title>ScentLens · Fragrance recognition from one photo</title>
 <meta name="description" content="ScentLens names a fragrance from one photo of its bottle. The live demo is paused for now. Watch how it works.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ScentLens · Fragrance recognition from one photo">
+<meta property="og:description" content="See how the scanner matches a bottle against 24,642 fragrances and when it says it’s not sure.">
+<meta property="og:url" content="https://scentlens.bhanusadhu.com/">
+<meta property="og:image" content="https://scentlens.bhanusadhu.com/og.png">
+<meta property="og:image:alt" content="ScentLens recognizes fragrance bottles from photos.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -93,7 +100,6 @@
   .status__text strong { display:flex; align-items:center; gap:8px; font-weight:600; }
   .status__text strong::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--amber); box-shadow:0 0 0 4px #fdf0d6; }
   .status__text span { color:var(--ink-3); font-size:14px; }
-  .note { margin:18px 0 0; font-size:15px; color:var(--ink-3); max-width:34em; }
 
   /* Product shot with floating result cards */
   .stage { position:relative; min-width:0; padding:64px 32px 0 40px; }
@@ -146,7 +152,7 @@
   .step h3 { margin:auto 0 8px; padding-top:40px; font:700 24px/1.15 var(--display); letter-spacing:-.02em; }
   .step p { margin:0; color:var(--ink-2); }
 
-  /* Accord band */
+  /* Evaluation */
   .band {
     margin:96px 0 0; padding:56px; border-radius:32px; color:#fff;
     background:
@@ -154,8 +160,9 @@
       linear-gradient(120deg, #3f2bc4, #5e3fdc 55%, #8236c4) #4a30cc;
     display:flex; align-items:center; justify-content:space-between; gap:32px; flex-wrap:wrap;
   }
+  .band > div { flex:1 1 480px; }
   .band .chip { background:rgba(0,0,0,.28); color:#fff; }
-  .band h2 { margin:12px 0 10px; text-align:left; max-width:none; color:#fff; }
+  .band h2 { font-size:clamp(28px,3.1vw,40px); margin:12px 0 10px; text-align:left; max-width:none; color:#fff; }
   .band p { margin:0; max-width:36em; color:rgba(255,255,255,.92); }
 
   footer { padding:48px 0 56px; display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; color:var(--ink-3); font-size:14px; }
@@ -215,7 +222,7 @@
       </a>
       <div class="nav__links">
         <a href="#how">How it works</a>
-        <a href="https://accord.bhanusadhu.com">Accord</a>
+        <a href="#results">Results</a>
       </div>
       <a class="btn" href="https://github.com/bhnsadhu/scent-lens#readme"><span class="wide">Read how it was built</span><span class="compact">GitHub</span></a>
     </nav>
@@ -235,7 +242,6 @@
           </div>
           <a class="btn" href="demo.mp4" data-watch>Watch the demo</a>
         </div>
-        <p class="note rise">Accord's bottle scanner uses ScentLens, so scanning there may fail until it is back. Searching and everything else in Accord works.</p>
       </div>
 
       <div class="stage" id="demo">
@@ -250,9 +256,9 @@
         </div>
         <div class="float float--unsure" aria-hidden="true">
           <span class="float__swatch">?</span>
-          <span><span class="chip chip--line">Not sure</span><b>Label doesn't match</b><small>Shows the closest matches, not a claim</small></span>
+          <span><span class="chip chip--line">Not sure</span><b>Label doesn't match</b><small>Shows the closest matches</small></span>
         </div>
-        <div class="caption">Recorded demo · 0:15 <button id="playback" type="button" hidden>Play preview</button></div>
+        <div class="caption">Recorded demo · 0:14 <button id="playback" type="button" hidden>Play preview</button></div>
         <p id="description" hidden>ScentLens identifies Viktor &amp; Rolf Spicebomb Extrême with 0.83 confidence and draws a box around the bottle. For a second bottle outside the catalog, the label disagrees with the closest match and ScentLens says “Not sure”.</p>
       </div>
     </main>
@@ -282,14 +288,14 @@
     </div>
   </section>
 
-  <div class="band">
+  <section class="band" id="results" aria-labelledby="results-title">
     <div>
-      <span class="chip">Powers</span>
-      <h2>The bottle scanner in Accord</h2>
-      <p>Accord is the fragrance app that uses ScentLens. Point it at a bottle and it looks the fragrance up for you.</p>
+      <span class="chip">Test results</span>
+      <h2 id="results-title">When does it get the name right?</h2>
+      <p>On 84 test photos, ScentLens named a fragrance 24 times. It got 22 right. Both mistakes were bottles missing from the catalog that looked like another scent in the same line.</p>
     </div>
-    <a class="btn btn--light" href="https://accord.bhanusadhu.com">Open Accord</a>
-  </div>
+    <a class="btn btn--light" href="https://github.com/bhnsadhu/scent-lens/blob/main/results/recognizer_rapidocr.md">See the results</a>
+  </section>
 
   <footer>
     <span>ScentLens</span>

@@ -20,7 +20,7 @@ demo does not load the recognizer; the first photo does.
 
 A redeploy replaces the running container: calls in flight on the old one are
 cancelled, and the new one needs about a minute to load before /identify
-answers again, so Accord's scanner can time out briefly. Deploy when it's quiet.
+answers again. Deploy when traffic is low.
 """
 
 from __future__ import annotations
@@ -81,10 +81,10 @@ def web():
                             theme=demo.THEME, css=demo.CSS, head=demo.HEAD, footer_links=["api", "settings"])
 
 
-# The public address: a Vercel rewrite (deploy/domain) serves this app under it.
+# The public address also hosts the recording when live scans are paused.
 SITE = "https://scentlens.bhanusadhu.com"
 DESCRIPTION = ("Names a fragrance from one photo of its bottle across 24,642 fragrances, "
-               "or says it isn't sure. The bottle scanner behind Accord.")
+               "or says it isn't sure.")
 HEAD = f"""<title>ScentLens · identify a fragrance from a photo</title>
 <meta name="description" content="{DESCRIPTION}">
 <meta name="theme-color" content="#f0f1f3">
